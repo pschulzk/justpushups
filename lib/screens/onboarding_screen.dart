@@ -69,7 +69,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                 const SizedBox(height: 40),
                 const Text(
-                  'Welcome to NBJP',
+                  'Welcome to Just Push-Ups',
                   style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.bold,

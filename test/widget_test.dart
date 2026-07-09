@@ -7,7 +7,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:nbjp/main.dart';
+import 'package:justpushups/main.dart';
 
 void main() {
   testWidgets('App smoke test', (WidgetTester tester) async {

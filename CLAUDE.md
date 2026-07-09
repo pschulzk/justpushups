@@ -4,13 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a Flutter project named "nbjp" that is currently uninitialized.
+This is a Flutter project named "justpushups" (marketed as **Just Push-Ups**), a minimalist, privacy-first push-up counter.
 
 ## Common Development Commands
 
 ### Flutter Project Initialization
 ```bash
-flutter create . --project-name nbjp
+flutter create . --project-name justpushups
 ```
 
 ### Once initialized, common Flutter commands:

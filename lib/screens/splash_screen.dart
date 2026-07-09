@@ -111,22 +111,22 @@ class _SplashScreenState extends State<SplashScreen>
                     child: Column(
                       children: [
                         Text(
-                          'NO BULLSHIT',
+                          'JUST PUSH-UPS',
                           style: TextStyle(
-                            color: Colors.grey.shade600,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w300,
-                            letterSpacing: 4,
+                            color: Colors.grey.shade300,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 3,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'JUST PUSH-UPS',
+                          'PUSH-UP COUNTER',
                           style: TextStyle(
-                            color: Colors.grey.shade400,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 2,
+                            color: Colors.grey.shade600,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w300,
+                            letterSpacing: 4,
                           ),
                         ),
                       ],

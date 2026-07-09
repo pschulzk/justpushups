@@ -26,7 +26,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'NBJP',
+      title: 'Just Push-Ups',
       theme: ThemeData(
         pageTransitionsTheme: const PageTransitionsTheme(
           builders: {

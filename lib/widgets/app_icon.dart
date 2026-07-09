@@ -40,7 +40,7 @@ class AppIconWidget extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // "NB" with gradient
+            // "J" for "Just" with gradient
             ShaderMask(
               shaderCallback: (bounds) => const LinearGradient(
                 begin: Alignment.topLeft,
@@ -51,10 +51,10 @@ class AppIconWidget extends StatelessWidget {
                 ],
               ).createShader(bounds),
               child: Text(
-                'NB',
+                'J',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: size * 0.36,
+                  fontSize: size * 0.44,
                   fontWeight: FontWeight.w300,
                   fontStyle: FontStyle.italic,
                   letterSpacing: -size * 0.01,
@@ -62,7 +62,7 @@ class AppIconWidget extends StatelessWidget {
                 ),
               ),
             ),
-            // "JP" with different gradient
+            // "P" for "Push-Ups" with different gradient
             ShaderMask(
               shaderCallback: (bounds) => const LinearGradient(
                 begin: Alignment.topLeft,
@@ -73,10 +73,10 @@ class AppIconWidget extends StatelessWidget {
                 ],
               ).createShader(bounds),
               child: Text(
-                'JP',
+                'P',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: size * 0.36,
+                  fontSize: size * 0.44,
                   fontWeight: FontWeight.w300,
                   fontStyle: FontStyle.italic,
                   letterSpacing: -size * 0.01,

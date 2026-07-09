@@ -1,4 +1,4 @@
-package com.psk.nbjp
+package com.psk.justpushups
 
 import io.flutter.embedding.android.FlutterActivity
 
