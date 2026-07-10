@@ -43,5 +43,6 @@ class Session {
 
   int get totalPlannedReps => plannedReps.fold(0, (sum, reps) => sum + reps);
   int get totalActualReps => actualReps.fold(0, (sum, reps) => sum + reps);
-  double get completionRate => totalPlannedReps > 0 ? (totalActualReps / totalPlannedReps) * 100 : 0;
+  double get completionRate =>
+      totalPlannedReps > 0 ? (totalActualReps / totalPlannedReps) * 100 : 0;
 }

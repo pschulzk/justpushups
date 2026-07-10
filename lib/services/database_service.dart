@@ -19,11 +19,7 @@ class DatabaseService {
 
   Future<Database> _initDatabase() async {
     String path = join(await getDatabasesPath(), 'nbjp.db');
-    return await openDatabase(
-      path,
-      version: 1,
-      onCreate: _onCreate,
-    );
+    return await openDatabase(path, version: 1, onCreate: _onCreate);
   }
 
   Future<void> _onCreate(Database db, int version) async {
@@ -122,18 +118,20 @@ class DatabaseService {
 
   Future<Map<String, dynamic>> getStatistics() async {
     final db = await database;
-    
+
     // Get total sessions
-    final countResult = await db.rawQuery('SELECT COUNT(*) as count FROM sessions');
+    final countResult = await db.rawQuery(
+      'SELECT COUNT(*) as count FROM sessions',
+    );
     final totalSessions = countResult.first['count'] as int;
-    
+
     // Get total pushups
     final sessions = await getSessions();
     int totalPushups = 0;
     for (var session in sessions) {
       totalPushups += session.totalActualReps;
     }
-    
+
     // Get average completion rate
     double avgCompletionRate = 0;
     if (sessions.isNotEmpty) {
@@ -143,7 +141,7 @@ class DatabaseService {
       }
       avgCompletionRate = totalRate / sessions.length;
     }
-    
+
     return {
       'totalSessions': totalSessions,
       'totalPushups': totalPushups,

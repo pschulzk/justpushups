@@ -11,7 +11,8 @@ class HistoryScreen extends StatefulWidget {
   State<HistoryScreen> createState() => HistoryScreenState();
 }
 
-class HistoryScreenState extends State<HistoryScreen> with AutomaticKeepAliveClientMixin {
+class HistoryScreenState extends State<HistoryScreen>
+    with AutomaticKeepAliveClientMixin {
   final _dbService = DatabaseService();
   List<Session> _sessions = [];
   bool _isLoading = true;
@@ -60,9 +61,7 @@ class HistoryScreenState extends State<HistoryScreen> with AutomaticKeepAliveCli
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(
-              foregroundColor: Colors.red,
-            ),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: const Text('Delete All'),
           ),
         ],
@@ -100,193 +99,184 @@ class HistoryScreenState extends State<HistoryScreen> with AutomaticKeepAliveCli
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  DateFormat('MMMM d, y').format(session.date),
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: session.completionRate >= 100
-                        ? Colors.green
-                        : session.completionRate >= 75
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      DateFormat('MMMM d, y').format(session.date),
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: session.completionRate >= 100
+                            ? Colors.green
+                            : session.completionRate >= 75
                             ? Colors.orange
                             : Colors.red,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    '${session.completionRate.toStringAsFixed(0)}%',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              DateFormat('HH:mm').format(session.date),
-              style: TextStyle(
-                color: Colors.grey.shade600,
-                fontSize: 14,
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Set Details',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 12),
-            ...List.generate(session.plannedReps.length, (index) {
-              final planned = session.plannedReps[index];
-              final actual = session.actualReps[index];
-              final isComplete = actual >= planned;
-              
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: isComplete ? Colors.green : Colors.orange,
-                        shape: BoxShape.circle,
+                        borderRadius: BorderRadius.circular(20),
                       ),
-                      child: Center(
-                        child: Text(
-                          '${index + 1}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
+                      child: Text(
+                        '${session.completionRate.toStringAsFixed(0)}%',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Row(
-                        children: [
-                          Text(
-                            '$actual / $planned push-ups',
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: isComplete ? Colors.white : Colors.orange,
-                              fontWeight: isComplete ? FontWeight.normal : FontWeight.w500,
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  DateFormat('HH:mm').format(session.date),
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'Set Details',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                ...List.generate(session.plannedReps.length, (index) {
+                  final planned = session.plannedReps[index];
+                  final actual = session.actualReps[index];
+                  final isComplete = actual >= planned;
+
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: isComplete ? Colors.green : Colors.orange,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: Text(
+                              '${index + 1}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
-                          if (actual > planned) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.green.shade100,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                '+${actual - planned}',
-                                style: const TextStyle(
-                                  color: Colors.green,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Text(
+                                '$actual / $planned push-ups',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: isComplete
+                                      ? Colors.white
+                                      : Colors.orange,
+                                  fontWeight: isComplete
+                                      ? FontWeight.normal
+                                      : FontWeight.w500,
                                 ),
                               ),
-                            ),
-                          ],
-                        ],
-                      ),
+                              if (actual > planned) ...[
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.green.shade100,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    '+${actual - planned}',
+                                    style: const TextStyle(
+                                      color: Colors.green,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          isComplete ? Icons.check_circle : Icons.warning,
+                          color: isComplete ? Colors.green : Colors.orange,
+                          size: 20,
+                        ),
+                      ],
                     ),
-                    Icon(
-                      isComplete ? Icons.check_circle : Icons.warning,
-                      color: isComplete ? Colors.green : Colors.orange,
-                      size: 20,
-                    ),
-                  ],
-                ),
-              );
-            }),
-            const SizedBox(height: 20),
-            const Divider(),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                Column(
+                  );
+                }),
+                const SizedBox(height: 20),
+                const Divider(),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    const Text(
-                      'Total',
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 14,
-                      ),
+                    Column(
+                      children: [
+                        const Text(
+                          'Total',
+                          style: TextStyle(color: Colors.grey, fontSize: 14),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${session.totalActualReps}/${session.totalPlannedReps}',
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${session.totalActualReps}/${session.totalPlannedReps}',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Column(
+                      children: [
+                        const Text(
+                          'Duration',
+                          style: TextStyle(color: Colors.grey, fontSize: 14),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${(session.durationSeconds / 60).toStringAsFixed(1)} min',
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                Column(
-                  children: [
-                    const Text(
-                      'Duration',
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${(session.durationSeconds / 60).toStringAsFixed(1)} min',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-                Column(
-                  children: [
-                    const Text(
-                      'Rate/min',
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      (session.totalActualReps / (session.durationSeconds / 60)).toStringAsFixed(1),
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Column(
+                      children: [
+                        const Text(
+                          'Rate/min',
+                          style: TextStyle(color: Colors.grey, fontSize: 14),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          (session.totalActualReps /
+                                  (session.durationSeconds / 60))
+                              .toStringAsFixed(1),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
               ],
             ),
           ),
@@ -312,27 +302,17 @@ class HistoryScreenState extends State<HistoryScreen> with AutomaticKeepAliveCli
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-            Icon(
-              Icons.history,
-              size: 64,
-              color: Colors.grey.shade400,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'No workout history yet',
-              style: TextStyle(
-                fontSize: 18,
-                color: Colors.grey.shade600,
+              Icon(Icons.history, size: 64, color: Colors.grey.shade400),
+              const SizedBox(height: 16),
+              Text(
+                'No workout history yet',
+                style: TextStyle(fontSize: 18, color: Colors.grey.shade600),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Complete your first workout to see it here',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey.shade500,
+              const SizedBox(height: 8),
+              Text(
+                'Complete your first workout to see it here',
+                style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
               ),
-            ),
             ],
           ),
         ),
@@ -362,7 +342,10 @@ class HistoryScreenState extends State<HistoryScreen> with AutomaticKeepAliveCli
                   style: TextStyle(color: Colors.red, fontSize: 16),
                 ),
                 style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 12,
+                    horizontal: 24,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                     side: const BorderSide(color: Colors.red, width: 1),
@@ -371,10 +354,10 @@ class HistoryScreenState extends State<HistoryScreen> with AutomaticKeepAliveCli
               ),
             );
           }
-          
+
           final session = _sessions[index];
           final isToday = DateUtils.isSameDay(session.date, DateTime.now());
-          
+
           return AnimatedScaleTap(
             onTap: () => _showSessionDetails(session),
             scaleFactor: 0.98,
@@ -391,8 +374,8 @@ class HistoryScreenState extends State<HistoryScreen> with AutomaticKeepAliveCli
                         color: session.completionRate >= 100
                             ? Colors.green.shade100
                             : session.completionRate >= 75
-                                ? Colors.orange.shade100
-                                : Colors.red.shade100,
+                            ? Colors.orange.shade100
+                            : Colors.red.shade100,
                         shape: BoxShape.circle,
                       ),
                       child: Center(
@@ -405,8 +388,8 @@ class HistoryScreenState extends State<HistoryScreen> with AutomaticKeepAliveCli
                                 color: session.completionRate >= 100
                                     ? Colors.green
                                     : session.completionRate >= 75
-                                        ? Colors.orange
-                                        : Colors.red,
+                                    ? Colors.orange
+                                    : Colors.red,
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -457,10 +440,7 @@ class HistoryScreenState extends State<HistoryScreen> with AutomaticKeepAliveCli
                         ],
                       ),
                     ),
-                    const Icon(
-                      Icons.chevron_right,
-                      color: Colors.grey,
-                    ),
+                    const Icon(Icons.chevron_right, color: Colors.grey),
                   ],
                 ),
               ),

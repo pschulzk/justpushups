@@ -33,7 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _pageController = PageController(initialPage: 0);
     _loadData();
   }
-  
+
   @override
   void dispose() {
     _pageController.dispose();
@@ -44,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final training = await _dbService.getTraining();
     final sessions = await _dbService.getSessions(limit: 5);
     final stats = await _dbService.getStatistics();
-    
+
     setState(() {
       _currentTraining = training;
       _recentSessions = sessions;
@@ -54,12 +54,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _startWorkout() {
     if (_currentTraining != null) {
-      Navigator.of(context).push(
-        SlideRoute(
-          page: SessionScreen(training: _currentTraining!),
-          direction: SlideDirection.down,  // Slides down from top
-        ),
-      ).then((_) => _loadData());
+      Navigator.of(context)
+          .push(
+            SlideRoute(
+              page: SessionScreen(training: _currentTraining!),
+              direction: SlideDirection.down, // Slides down from top
+            ),
+          )
+          .then((_) => _loadData());
     }
   }
 
@@ -109,11 +111,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       IconButton(
                         icon: const Icon(Icons.settings),
                         onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (context) => SettingsScreen(training: _currentTraining!),
-                            ),
-                          ).then((_) => _loadData());
+                          Navigator.of(context)
+                              .push(
+                                MaterialPageRoute<void>(
+                                  builder: (context) => SettingsScreen(
+                                    training: _currentTraining!,
+                                  ),
+                                ),
+                              )
+                              .then((_) => _loadData());
                         },
                       ),
                     ],
@@ -170,14 +176,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 16),
                   const Text(
                     'Today\'s Workout',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 12),
                   ...List.generate(calculatedReps.length, (index) {
-                    final isMax = calculatedReps[index] == _currentTraining!.maxReps;
+                    final isMax =
+                        calculatedReps[index] == _currentTraining!.maxReps;
                     return Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
@@ -273,10 +277,7 @@ class _HomeScreenState extends State<HomeScreen> {
           if (_stats.isNotEmpty) ...[
             const Text(
               'Statistics',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             Row(
@@ -395,49 +396,46 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 24),
             const Text(
               'Recent Sessions',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             ..._recentSessions.map((session) {
               return AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 child: Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: session.completionRate >= 100
-                        ? Colors.green
-                        : session.completionRate >= 75
-                            ? Colors.orange
-                            : Colors.red,
-                    child: Text(
-                      '${session.completionRate.toStringAsFixed(0)}%',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: session.completionRate >= 100
+                          ? Colors.green
+                          : session.completionRate >= 75
+                          ? Colors.orange
+                          : Colors.red,
+                      child: Text(
+                        '${session.completionRate.toStringAsFixed(0)}%',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      DateFormat('MMM d, y - HH:mm').format(session.date),
+                      style: const TextStyle(fontWeight: FontWeight.w500),
+                    ),
+                    subtitle: Text(
+                      '${session.totalActualReps}/${session.totalPlannedReps} push-ups',
+                    ),
+                    trailing: Text(
+                      '${(session.durationSeconds / 60).toStringAsFixed(1)} min',
+                      style: TextStyle(
+                        color: Colors.grey.shade600,
+                        fontSize: 14,
                       ),
                     ),
                   ),
-                  title: Text(
-                    DateFormat('MMM d, y - HH:mm').format(session.date),
-                    style: const TextStyle(fontWeight: FontWeight.w500),
-                  ),
-                  subtitle: Text(
-                    '${session.totalActualReps}/${session.totalPlannedReps} push-ups',
-                  ),
-                  trailing: Text(
-                    '${(session.durationSeconds / 60).toStringAsFixed(1)} min',
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontSize: 14,
-                    ),
-                  ),
                 ),
-              ),
               );
             }),
           ],
@@ -477,7 +475,9 @@ class _HomeScreenState extends State<HomeScreen> {
           curve: Curves.easeInOut,
           height: double.infinity,
           decoration: BoxDecoration(
-            color: isSelected ? Colors.blue.withValues(alpha: 0.08) : Colors.transparent,
+            color: isSelected
+                ? Colors.blue.withValues(alpha: 0.08)
+                : Colors.transparent,
           ),
           alignment: Alignment.center,
           child: Column(
@@ -605,17 +605,17 @@ class _HomeScreenState extends State<HomeScreen> {
                             Expanded(
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 200),
-                                color: _selectedIndex == 0 
-                                  ? Colors.blue.withValues(alpha: 0.08) 
-                                  : Colors.transparent,
+                                color: _selectedIndex == 0
+                                    ? Colors.blue.withValues(alpha: 0.08)
+                                    : Colors.transparent,
                               ),
                             ),
                             Expanded(
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 200),
-                                color: _selectedIndex == 1 
-                                  ? Colors.blue.withValues(alpha: 0.08) 
-                                  : Colors.transparent,
+                                color: _selectedIndex == 1
+                                    ? Colors.blue.withValues(alpha: 0.08)
+                                    : Colors.transparent,
                               ),
                             ),
                           ],

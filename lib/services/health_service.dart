@@ -32,17 +32,17 @@ class HealthService {
   /// Check if HealthKit is available
   Future<bool> _checkAvailability() async {
     if (!_isInitialized || !Platform.isIOS) return false;
-    
+
     try {
       // Request authorization to check availability
       final types = [HealthDataType.WORKOUT];
       final permissions = [HealthDataAccess.WRITE];
-      
+
       final requested = await _health.requestAuthorization(
         types,
         permissions: permissions,
       );
-      
+
       return requested;
     } catch (e) {
       debugPrint('HealthKit availability check failed: $e');
@@ -59,11 +59,8 @@ class HealthService {
         HealthDataType.WORKOUT,
         HealthDataType.ACTIVE_ENERGY_BURNED,
       ];
-      
-      final permissions = [
-        HealthDataAccess.WRITE,
-        HealthDataAccess.WRITE,
-      ];
+
+      final permissions = [HealthDataAccess.WRITE, HealthDataAccess.WRITE];
 
       final authorized = await _health.requestAuthorization(
         types,
@@ -79,7 +76,10 @@ class HealthService {
   }
 
   /// Write a push-up workout session to HealthKit
-  Future<bool> writeWorkoutSession(Session session, {DateTime? sessionStart}) async {
+  Future<bool> writeWorkoutSession(
+    Session session, {
+    DateTime? sessionStart,
+  }) async {
     if (!_isAvailable) {
       debugPrint('HealthKit not available');
       return false;
@@ -88,15 +88,16 @@ class HealthService {
     try {
       // Calculate workout duration
       final endTime = session.date;
-      final startTime = sessionStart ?? 
-        endTime.subtract(Duration(seconds: session.durationSeconds));
+      final startTime =
+          sessionStart ??
+          endTime.subtract(Duration(seconds: session.durationSeconds));
 
       // Estimate calories burned (rough estimate: 0.3-0.5 calories per push-up)
       final caloriesBurned = session.totalActualReps * 0.4;
 
       // Create workout data
       final workout = HealthWorkoutActivityType.TRADITIONAL_STRENGTH_TRAINING;
-      
+
       // Write the workout
       final success = await _health.writeWorkoutData(
         activityType: workout,
@@ -108,7 +109,7 @@ class HealthService {
 
       if (success) {
         debugPrint('Successfully wrote workout to HealthKit');
-        
+
         // Also write active energy burned as a separate data point
         await _health.writeHealthData(
           value: caloriesBurned,

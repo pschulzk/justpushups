@@ -42,10 +42,7 @@ class MyApp extends StatelessWidget {
           surface: Color(0xFF1E1E1E),
         ),
         scaffoldBackgroundColor: Colors.black,
-        cardTheme: const CardThemeData(
-          color: Color(0xFF212121),
-          elevation: 4,
-        ),
+        cardTheme: const CardThemeData(color: Color(0xFF212121), elevation: 4),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.blue,
@@ -87,7 +84,7 @@ class _InitialScreenState extends State<InitialScreen> {
   Future<void> _initialize() async {
     // Initialize HealthKit
     await _healthService.initialize();
-    
+
     // Check for existing training
     await _checkExistingTraining();
   }
@@ -103,11 +100,7 @@ class _InitialScreenState extends State<InitialScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return _hasTraining ? const HomeScreen() : const OnboardingScreen();
