@@ -18,7 +18,7 @@ class DatabaseService {
   }
 
   Future<Database> _initDatabase() async {
-    String path = join(await getDatabasesPath(), 'justpushups.db');
+    String path = join(await getDatabasesPath(), 'nbjp.db');
     return await openDatabase(
       path,
       version: 1,
