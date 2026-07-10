@@ -16,12 +16,22 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
+  static const _defaultMaxReps = 3;
+  static const _defaultSetsCount = 3;
+
   final _formKey = GlobalKey<FormState>();
-  final _maxRepsController = TextEditingController();
+  final _maxRepsController = TextEditingController(text: '$_defaultMaxReps');
   final _dbService = DatabaseService();
 
-  int _setsCount = 3;
+  int _setsCount = _defaultSetsCount;
   List<int> _calculatedReps = [];
+
+  @override
+  void initState() {
+    super.initState();
+    // Seed the preview so it matches the defaults already in the fields.
+    _calculateReps();
+  }
 
   @override
   void dispose() {
