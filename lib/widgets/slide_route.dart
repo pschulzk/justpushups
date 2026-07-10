@@ -41,4 +41,19 @@ class SlideRoute extends PageRouteBuilder<void> {
       );
 }
 
-enum SlideDirection { up, down, left, right }
+/// The direction the incoming page *travels*, not the edge it emerges from.
+/// A page therefore enters from the edge opposite its direction, and on pop
+/// retraces the same path backwards.
+enum SlideDirection {
+  /// Enters from the bottom edge, moving up.
+  up,
+
+  /// Enters from the top edge, moving down.
+  down,
+
+  /// Enters from the right edge, moving left.
+  left,
+
+  /// Enters from the left edge, moving right.
+  right,
+}

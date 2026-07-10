@@ -52,13 +52,22 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  void _showHomeTab() {
+    // onPageChanged updates _selectedIndex and reloads the home data.
+    _pageController.animateToPage(
+      0,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   void _startWorkout() {
     if (_currentTraining != null) {
       Navigator.of(context)
           .push(
             SlideRoute(
               page: SessionScreen(training: _currentTraining!),
-              direction: SlideDirection.down, // Slides down from top
+              direction: SlideDirection.down,
             ),
           )
           .then((_) => _loadData());
@@ -532,7 +541,7 @@ class _HomeScreenState extends State<HomeScreen> {
             },
             children: [
               _buildHomeTab(),
-              HistoryScreen(key: _historyKey),
+              HistoryScreen(key: _historyKey, onBack: _showHomeTab),
             ],
           ),
           // Gradient overlay for status bar area

@@ -82,4 +82,34 @@ void main() {
 
     expect(find.byType(OnboardingScreen), findsNothing);
   });
+
+  testWidgets('history has a header whose back arrow returns to home', (
+    tester,
+  ) async {
+    await DatabaseService().insertTraining(
+      Training(maxReps: 20, setsCount: 3, updatedAt: DateTime(2026, 1, 1)),
+    );
+
+    await tester.pumpWidget(const MyApp());
+    await tester.pump(const Duration(seconds: 2));
+    await pumpUntilFound(tester, find.byType(HomeScreen));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
+
+    // Before navigating, 'History' matches only the nav bar label.
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+
+    // 'History' now appears twice: the nav bar label and the new header.
+    expect(find.text('History'), findsNWidgets(2));
+    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+    expect(find.text('Current Training'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Current Training'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
+  });
 }

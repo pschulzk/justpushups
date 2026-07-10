@@ -5,7 +5,11 @@ import '../services/database_service.dart';
 import '../widgets/animated_scale_tap.dart';
 
 class HistoryScreen extends StatefulWidget {
-  const HistoryScreen({super.key});
+  /// Returns to the home tab. History is a [PageView] tab rather than a pushed
+  /// route, so there is no route to pop.
+  final VoidCallback? onBack;
+
+  const HistoryScreen({super.key, this.onBack});
 
   @override
   State<HistoryScreen> createState() => HistoryScreenState();
@@ -288,16 +292,39 @@ class HistoryScreenState extends State<HistoryScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    return Padding(
+      padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: widget.onBack,
+                ),
+                const Text(
+                  'History',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+          ),
+          Expanded(child: _buildBody()),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBody() {
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
     if (_sessions.isEmpty) {
       return Padding(
-        padding: EdgeInsets.only(
-          top: MediaQuery.of(context).padding.top,
-          bottom: 100,
-        ),
+        padding: const EdgeInsets.only(bottom: 100),
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -322,10 +349,10 @@ class HistoryScreenState extends State<HistoryScreen>
     return RefreshIndicator(
       onRefresh: loadSessions,
       child: ListView.builder(
-        padding: EdgeInsets.only(
+        padding: const EdgeInsets.only(
           left: 16,
           right: 16,
-          top: MediaQuery.of(context).padding.top + 16,
+          top: 8,
           bottom: 100, // Extra padding for blurred nav bar
         ),
         itemCount: _sessions.length + 1, // Add 1 for the clear button
