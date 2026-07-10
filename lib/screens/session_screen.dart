@@ -141,16 +141,12 @@ class _SessionScreenState extends State<SessionScreen> {
 
     await _dbService.insertSession(session);
 
-    // Sync with Apple Health
-    try {
-      await _healthService.writeWorkoutSession(
-        session,
-        sessionStart: _sessionStartTime,
-      );
-      debugPrint('Workout synced with Apple Health');
-    } catch (e) {
-      debugPrint('Failed to sync with Apple Health: $e');
-    }
+    // Writes only if the user enabled Health sync; a no-op otherwise.
+    final synced = await _healthService.writeWorkoutSession(
+      session,
+      sessionStart: _sessionStartTime,
+    );
+    debugPrint(synced ? 'Workout synced with Apple Health' : 'Health sync off');
 
     if (mounted) {
       _showCompletionDialog();

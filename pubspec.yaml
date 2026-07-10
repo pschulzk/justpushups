@@ -45,6 +45,9 @@ dependencies:
   # Apple HealthKit integration
   health: ^13.3.1
 
+  # Persisted user preferences
+  shared_preferences: ^2.5.5
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

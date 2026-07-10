@@ -33,14 +33,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     _setsCount = widget.training.setsCount;
     _calculateReps();
-    _checkHealthKitStatus();
+    _healthKitEnabled = Platform.isIOS && _healthService.isSyncEnabled;
   }
 
-  Future<void> _checkHealthKitStatus() async {
-    if (Platform.isIOS) {
-      setState(() {
-        _healthKitEnabled = _healthService.isAvailable;
-      });
+  /// Turns Health sync on or off.
+  ///
+  /// The switch follows the state the service actually reached, not the one the
+  /// user asked for, so it cannot claim a sync that HealthKit has denied.
+  Future<void> _setHealthKitEnabled(bool requested) async {
+    final enabled = await _healthService.setSyncEnabled(requested);
+    if (!mounted) return;
+
+    setState(() {
+      _healthKitEnabled = enabled;
+    });
+
+    if (requested && !enabled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Allow Health access in Settings › Privacy › Health'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+    } else if (enabled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Apple Health connected'),
+          backgroundColor: Colors.green,
+        ),
+      );
     }
   }
 
@@ -159,44 +180,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             SwitchListTile(
                               title: const Text('Sync with Apple Health'),
                               subtitle: const Text(
-                                'Automatically save workouts to Apple Health',
+                                'New workouts will be saved to Apple Health. '
+                                'Past workouts stay on this device.',
                                 style: TextStyle(fontSize: 14),
                               ),
                               value: _healthKitEnabled,
-                              onChanged: (value) async {
-                                if (value) {
-                                  final authorized = await _healthService
-                                      .requestPermissions();
-                                  if (!mounted) return;
-                                  setState(() {
-                                    _healthKitEnabled = authorized;
-                                  });
-                                  if (!mounted) return;
-                                  if (authorized) {
-                                    // ignore: use_build_context_synchronously
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Apple Health connected'),
-                                        backgroundColor: Colors.green,
-                                      ),
-                                    );
-                                  } else {
-                                    // ignore: use_build_context_synchronously
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'Please allow Health access in Settings',
-                                        ),
-                                        backgroundColor: Colors.orange,
-                                      ),
-                                    );
-                                  }
-                                } else {
-                                  setState(() {
-                                    _healthKitEnabled = false;
-                                  });
-                                }
-                              },
+                              onChanged: _setHealthKitEnabled,
                               activeTrackColor: Colors.green.withValues(
                                 alpha: 0.5,
                               ),
