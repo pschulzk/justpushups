@@ -189,7 +189,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                     ),
                     child: const Text(
-                      'Start Training',
+                      'Get Started',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,

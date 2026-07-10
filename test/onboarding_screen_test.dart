@@ -35,4 +35,16 @@ void main() {
       expect(find.text('Total: $total push-ups'), findsOneWidget);
     });
   });
+
+  testWidgets('the call to action does not promise a workout it cannot start', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: OnboardingScreen()));
+
+    // The button saves the training and lands on HomeScreen; only Home's own
+    // button opens a session. Sharing its label would send users to the wrong
+    // screen.
+    expect(find.widgetWithText(ElevatedButton, 'Get Started'), findsOneWidget);
+    expect(find.text('Start Workout'), findsNothing);
+  });
 }
