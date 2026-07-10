@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'dart:io';
 import '../models/training.dart';
 import '../services/database_service.dart';
 import '../services/rep_calculator.dart';
 import '../services/health_service.dart';
+import '../widgets/max_reps_field.dart';
 import '../widgets/sets_stepper.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -51,13 +51,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _calculateReps() {
-    if (_maxRepsController.text.isNotEmpty) {
-      final maxReps = int.tryParse(_maxRepsController.text) ?? 0;
+    // An empty or zero max yields no reps, which hides the preview.
+    final maxReps = int.tryParse(_maxRepsController.text) ?? 0;
 
-      setState(() {
-        _calculatedReps = RepCalculator.calculateReps(maxReps, _setsCount);
-      });
-    }
+    setState(() {
+      _calculatedReps = RepCalculator.calculateReps(maxReps, _setsCount);
+    });
   }
 
   Future<void> _saveSettings() async {
@@ -125,47 +124,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                           ),
                           const SizedBox(height: 20),
-                          TextFormField(
+                          MaxRepsField(
                             controller: _maxRepsController,
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: false,
-                              signed: false,
-                            ),
-                            textInputAction: TextInputAction.done,
-                            autocorrect: false,
-                            enableSuggestions: false,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                            ],
-                            decoration: InputDecoration(
-                              labelText: 'Maximum Push-ups',
-                              hintText: 'Your current max in one set',
-                              border: const OutlineInputBorder(),
-                              prefixIcon: const Icon(Icons.fitness_center),
-                              suffixIcon: IconButton(
-                                icon: const Icon(
-                                  Icons.check_circle,
-                                  color: Colors.blue,
-                                ),
-                                onPressed: () {
-                                  FocusScope.of(context).unfocus();
-                                },
-                              ),
-                            ),
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter your maximum push-ups';
-                              }
-                              final num = int.tryParse(value);
-                              if (num == null || num <= 0) {
-                                return 'Please enter a valid number';
-                              }
-                              return null;
-                            },
                             onChanged: (_) => _calculateReps(),
-                            onFieldSubmitted: (_) {
-                              FocusScope.of(context).unfocus();
-                            },
                           ),
                           const SizedBox(height: 16),
                           SetsStepper(
