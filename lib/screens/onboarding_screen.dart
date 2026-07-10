@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/training.dart';
@@ -47,8 +49,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       await _dbService.insertTraining(training);
       
       if (mounted) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
+        // Not awaited: pushReplacement only completes once HomeScreen is popped.
+        unawaited(
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute<void>(builder: (context) => const HomeScreen()),
+          ),
         );
       }
     }

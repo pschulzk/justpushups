@@ -84,7 +84,7 @@ class HistoryScreenState extends State<HistoryScreen> with AutomaticKeepAliveCli
   }
 
   void _showSessionDetails(Session session) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class SlideRoute extends PageRouteBuilder {
+class SlideRoute extends PageRouteBuilder<void> {
   final Widget page;
   final SlideDirection direction;
 

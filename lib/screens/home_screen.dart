@@ -110,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: const Icon(Icons.settings),
                         onPressed: () {
                           Navigator.of(context).push(
-                            MaterialPageRoute(
+                            MaterialPageRoute<void>(
                               builder: (context) => SettingsScreen(training: _currentTraining!),
                             ),
                           ).then((_) => _loadData());

@@ -28,14 +28,18 @@ class Session {
 
   factory Session.fromMap(Map<String, dynamic> map) {
     return Session(
-      id: map['id'],
-      trainingId: map['training_id'],
-      date: DateTime.parse(map['date']),
-      plannedReps: map['planned_reps'].toString().split(',').map((e) => int.parse(e)).toList(),
-      actualReps: map['actual_reps'].toString().split(',').map((e) => int.parse(e)).toList(),
-      durationSeconds: map['duration_seconds'],
+      id: map['id'] as int?,
+      trainingId: map['training_id'] as int,
+      date: DateTime.parse(map['date'] as String),
+      plannedReps: _parseReps(map['planned_reps'] as String),
+      actualReps: _parseReps(map['actual_reps'] as String),
+      durationSeconds: map['duration_seconds'] as int,
     );
   }
+
+  // ''.split(',') yields [''], which int.parse would throw on.
+  static List<int> _parseReps(String value) =>
+      value.isEmpty ? <int>[] : value.split(',').map(int.parse).toList();
 
   int get totalPlannedReps => plannedReps.fold(0, (sum, reps) => sum + reps);
   int get totalActualReps => actualReps.fold(0, (sum, reps) => sum + reps);

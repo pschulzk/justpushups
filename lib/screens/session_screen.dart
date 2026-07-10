@@ -103,7 +103,7 @@ class _SessionScreenState extends State<SessionScreen> {
   }
   
   void _showCancelConfirmation() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Cancel Workout?'),
@@ -162,7 +162,7 @@ class _SessionScreenState extends State<SessionScreen> {
     final totalActual = _actualReps.fold(0, (sum, reps) => sum + reps);
     final completionRate = (totalActual / totalPlanned * 100).toStringAsFixed(0);
     
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(

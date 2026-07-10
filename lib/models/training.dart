@@ -22,10 +22,10 @@ class Training {
 
   factory Training.fromMap(Map<String, dynamic> map) {
     return Training(
-      id: map['id'],
-      maxReps: map['max_reps'],
-      setsCount: map['sets_count'],
-      updatedAt: DateTime.parse(map['updated_at']),
+      id: map['id'] as int?,
+      maxReps: map['max_reps'] as int,
+      setsCount: map['sets_count'] as int,
+      updatedAt: DateTime.parse(map['updated_at'] as String),
     );
   }
 
