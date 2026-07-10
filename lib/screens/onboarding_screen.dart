@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../models/training.dart';
 import '../services/database_service.dart';
 import '../services/rep_calculator.dart';
+import '../widgets/sets_stepper.dart';
 import 'home_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -126,79 +127,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.grey),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.repeat, color: Colors.grey.shade700),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'Number of Sets',
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey.shade700,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        Row(
-                          children: [
-                            IconButton(
-                              onPressed: _setsCount > 1
-                                  ? () {
-                                      setState(() {
-                                        _setsCount--;
-                                        _calculateReps();
-                                      });
-                                    }
-                                  : null,
-                              icon: const Icon(Icons.remove_circle_outline),
-                              color: Colors.blue,
-                              disabledColor: Colors.grey.shade400,
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.blue.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                '$_setsCount',
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.blue,
-                                ),
-                              ),
-                            ),
-                            IconButton(
-                              onPressed: _setsCount < 10
-                                  ? () {
-                                      setState(() {
-                                        _setsCount++;
-                                        _calculateReps();
-                                      });
-                                    }
-                                  : null,
-                              icon: const Icon(Icons.add_circle_outline),
-                              color: Colors.blue,
-                              disabledColor: Colors.grey.shade400,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                  SetsStepper(
+                    value: _setsCount,
+                    onChanged: (value) {
+                      setState(() => _setsCount = value);
+                      _calculateReps();
+                    },
                   ),
                   if (_calculatedReps.isNotEmpty) ...[
                     const SizedBox(height: 24),
