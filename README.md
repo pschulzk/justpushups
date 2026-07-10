@@ -72,3 +72,12 @@ flutter pub get
 cd ios && pod install
 flutter run
 ```
+
+### Known warnings
+
+**iOS builds print a Swift Package Manager warning.** The `health` plugin ships
+no SPM package, so Flutter falls back to CocoaPods and warns that this will
+become a hard error in a future release. This is upstream in
+[carp-dk/carp-health-flutter](https://github.com/carp-dk/carp-health-flutter) and
+cannot be fixed here — it clears when the plugin adds SPM support. `pod install`
+remains required for iOS.
