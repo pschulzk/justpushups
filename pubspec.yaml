@@ -59,6 +59,10 @@ dev_dependencies:
   # App icon generator
   flutter_launcher_icons: ^0.14.4
 
+  # Backs sqflite with a real sqlite3 in tests, where the platform channel
+  # that sqflite normally relies on does not exist.
+  sqflite_common_ffi: ^2.4.2
+
 flutter_launcher_icons:
   android: true
   ios: true
