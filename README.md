@@ -50,10 +50,21 @@ Please [Open a GitHub Issue](https://github.com/pschulzk/justpushups/issues/new)
 
 ## ⚖️ Legal & Imprint
 
-Just Push-Ups is a project by [**Solid Group**](https://www.solidgroup.agency/en/).
+**Imprint (Impressum)**
 
-- **Imprint:** [Solid Group Imprint](https://www.solidgroup.agency/en/impressum)
-- **Contact:** For billing or legal inquiries, please refer to the [contact form on our website](https://www.solidgroup.agency/en#kontakt).
+Philip Gilbert Schulz-Klingauf – EPU\
+Josefstädter Straße 16, 1080 Wien, Österreich
+
+UID: ATU68101305\
+E-Mail: philip.schulz-klingauf@solidgroup.agency\
+Telefon: +43 680 3161458
+
+Supervisory authority: Magistratisches Bezirksamt des VIII. Bezirkes\
+Chamber membership: WKO
+
+Supervisory authority (media): Kommunikationsbehörde Austria – KommAustria,\
+Mariahilfer Straße 77–79, 1060 Wien, Österreich
+
 - **EULA:** Just Push-Ups app distributed via Apple App Store is governed by the [Apple Standard EULA](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/).
 
 ---
