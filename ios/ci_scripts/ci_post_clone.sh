@@ -17,6 +17,16 @@ export PATH="$PATH:$HOME/flutter/bin"
 flutter precache --ios
 flutter pub get
 
+# 3b. Stamp the build version.
+# CFBundleShortVersionString / CFBundleVersion in Info.plist resolve from
+# FLUTTER_BUILD_NAME / FLUTTER_BUILD_NUMBER in the (git-ignored) Generated.xcconfig.
+# `flutter pub get` would leave the build number pinned to pubspec's "+1", so every
+# Xcode Cloud build would upload as build 1 — App Store Connect rejects duplicate
+# build numbers. Override it with Xcode Cloud's unique, monotonically increasing
+# CI_BUILD_NUMBER so each build is always valid and selectable for review.
+# The marketing version (build name) is left to come from pubspec (1.0.0).
+flutter build ios --config-only --no-codesign --build-number="${CI_BUILD_NUMBER:-1}"
+
 # 4. Install CocoaPods and Pods
 brew install cocoapods
 cd ios && pod install
