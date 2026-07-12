@@ -53,8 +53,7 @@ class AppIconWidget extends StatelessWidget {
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: size * 0.44,
-                  fontWeight: FontWeight.w300,
-                  fontStyle: FontStyle.italic,
+                  fontWeight: FontWeight.w500,
                   letterSpacing: -size * 0.01,
                   fontFamily: 'SF Pro Display',
                 ),
@@ -75,8 +74,7 @@ class AppIconWidget extends StatelessWidget {
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: size * 0.44,
-                  fontWeight: FontWeight.w300,
-                  fontStyle: FontStyle.italic,
+                  fontWeight: FontWeight.w500,
                   letterSpacing: -size * 0.01,
                   fontFamily: 'SF Pro Display',
                 ),
