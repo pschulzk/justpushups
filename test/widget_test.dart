@@ -72,7 +72,7 @@ void main() {
   testWidgets('MyApp routes a returning user to the home screen', (
     tester,
   ) async {
-    await DatabaseService().insertTraining(
+    await DatabaseService().saveTraining(
       Training(maxReps: 20, setsCount: 3, updatedAt: DateTime(2026, 1, 1)),
     );
 
@@ -86,7 +86,7 @@ void main() {
   testWidgets('history has a header whose back arrow returns to home', (
     tester,
   ) async {
-    await DatabaseService().insertTraining(
+    await DatabaseService().saveTraining(
       Training(maxReps: 20, setsCount: 3, updatedAt: DateTime(2026, 1, 1)),
     );
 

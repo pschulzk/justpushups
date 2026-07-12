@@ -3,6 +3,9 @@ import 'dart:ui';
 import 'package:intl/intl.dart';
 import '../models/training.dart';
 import '../models/session.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../widgets/workout_preview.dart';
 import '../services/database_service.dart';
 import '../services/rep_calculator.dart';
 import '../widgets/animated_scale_tap.dart';
@@ -85,10 +88,13 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    final calculatedReps = RepCalculator.calculateReps(
+    final plan = RepCalculator.calculateReps(
       _currentTraining!.maxReps,
       _currentTraining!.setsCount,
     );
+
+    final colorScheme = Theme.of(context).colorScheme;
+    final appColors = context.appColors;
 
     return SingleChildScrollView(
       padding: EdgeInsets.only(
@@ -143,7 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             Text(
                               'Max Reps',
                               style: TextStyle(
-                                color: Colors.grey.shade600,
+                                color: colorScheme.onSurfaceVariant,
                                 fontSize: 14,
                               ),
                             ),
@@ -164,7 +170,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             Text(
                               'Sets',
                               style: TextStyle(
-                                color: Colors.grey.shade600,
+                                color: colorScheme.onSurfaceVariant,
                                 fontSize: 14,
                               ),
                             ),
@@ -180,76 +186,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.md),
                   const Divider(),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Today\'s Workout',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 12),
-                  ...List.generate(calculatedReps.length, (index) {
-                    final isMax =
-                        calculatedReps[index] == _currentTraining!.maxReps;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              color: isMax ? Colors.orange : Colors.blue,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Center(
-                              child: Text(
-                                '${index + 1}',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            '${calculatedReps[index]} push-ups',
-                            style: const TextStyle(fontSize: 16),
-                          ),
-                          if (isMax) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.orange.shade100,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: const Text(
-                                'MAX',
-                                style: TextStyle(
-                                  color: Colors.orange,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    );
-                  }),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Total: ${calculatedReps.fold(0, (sum, reps) => sum + reps)} push-ups',
-                    style: TextStyle(
-                      color: Colors.grey.shade700,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  WorkoutPreview(plan: plan, title: "Today's Workout"),
                 ],
               ),
             ),
@@ -261,21 +201,21 @@ class _HomeScreenState extends State<HomeScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 16),
               decoration: BoxDecoration(
-                color: Colors.blue,
+                color: colorScheme.primary,
                 borderRadius: BorderRadius.circular(8),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.blue.withValues(alpha: 0.3),
+                    color: colorScheme.primary.withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
                   ),
                 ],
               ),
-              child: const Text(
+              child: Text(
                 'Start Workout',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: colorScheme.onPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -305,18 +245,18 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: Text(
                                 '${_stats['totalSessions'] ?? 0}',
                                 key: ValueKey(_stats['totalSessions']),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.blue,
+                                  color: colorScheme.primary,
                                 ),
                               ),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
+                            Text(
                               'Sessions',
                               style: TextStyle(
-                                color: Colors.grey,
+                                color: colorScheme.onSurfaceVariant,
                                 fontSize: 14,
                               ),
                             ),
@@ -341,18 +281,18 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: Text(
                                 '${_stats['totalPushups'] ?? 0}',
                                 key: ValueKey(_stats['totalPushups']),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.green,
+                                  color: appColors.success,
                                 ),
                               ),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
+                            Text(
                               'Total Push-ups',
                               style: TextStyle(
-                                color: Colors.grey,
+                                color: colorScheme.onSurfaceVariant,
                                 fontSize: 14,
                               ),
                             ),
@@ -377,18 +317,18 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: Text(
                                 '${(_stats['avgCompletionRate'] ?? 0).toStringAsFixed(0)}%',
                                 key: ValueKey(_stats['avgCompletionRate']),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.orange,
+                                  color: colorScheme.secondary,
                                 ),
                               ),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
+                            Text(
                               'Completion',
                               style: TextStyle(
-                                color: Colors.grey,
+                                color: colorScheme.onSurfaceVariant,
                                 fontSize: 14,
                               ),
                             ),
@@ -415,15 +355,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
                     leading: CircleAvatar(
-                      backgroundColor: session.completionRate >= 100
-                          ? Colors.green
-                          : session.completionRate >= 75
-                          ? Colors.orange
-                          : Colors.red,
+                      backgroundColor: appColors.forCompletionRate(
+                        session.completionRate,
+                        colorScheme,
+                      ),
                       child: Text(
                         '${session.completionRate.toStringAsFixed(0)}%',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: colorScheme.onPrimary,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                         ),
@@ -437,9 +376,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       '${session.totalActualReps}/${session.totalPlannedReps} push-ups',
                     ),
                     trailing: Text(
-                      '${(session.durationSeconds / 60).toStringAsFixed(1)} min',
+                      '${session.durationMinutes.toStringAsFixed(1)} min',
                       style: TextStyle(
-                        color: Colors.grey.shade600,
+                        color: colorScheme.onSurfaceVariant,
                         fontSize: 14,
                       ),
                     ),
@@ -460,6 +399,7 @@ class _HomeScreenState extends State<HomeScreen> {
     bool includeBottomPadding = true,
   }) {
     final isSelected = _selectedIndex == index;
+    final colorScheme = Theme.of(context).colorScheme;
     return Expanded(
       child: GestureDetector(
         onTap: () {
@@ -485,7 +425,7 @@ class _HomeScreenState extends State<HomeScreen> {
           height: double.infinity,
           decoration: BoxDecoration(
             color: isSelected
-                ? Colors.blue.withValues(alpha: 0.08)
+                ? colorScheme.primary.withValues(alpha: 0.08)
                 : Colors.transparent,
           ),
           alignment: Alignment.center,
@@ -497,7 +437,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Icon(
                   icon,
                   key: ValueKey(isSelected),
-                  color: isSelected ? Colors.blue : Colors.grey,
+                  color: isSelected
+                      ? colorScheme.primary
+                      : colorScheme.onSurfaceVariant,
                   size: isSelected ? 24 : 22,
                 ),
               ),
@@ -505,7 +447,9 @@ class _HomeScreenState extends State<HomeScreen> {
               AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 200),
                 style: TextStyle(
-                  color: isSelected ? Colors.blue : Colors.grey,
+                  color: isSelected
+                      ? colorScheme.primary
+                      : colorScheme.onSurfaceVariant,
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                 ),
@@ -520,6 +464,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       extendBodyBehindAppBar: true,
       extendBody: true,
@@ -615,7 +560,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 200),
                                 color: _selectedIndex == 0
-                                    ? Colors.blue.withValues(alpha: 0.08)
+                                    ? colorScheme.primary.withValues(alpha: 0.08)
                                     : Colors.transparent,
                               ),
                             ),
@@ -623,7 +568,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 200),
                                 color: _selectedIndex == 1
-                                    ? Colors.blue.withValues(alpha: 0.08)
+                                    ? colorScheme.primary.withValues(alpha: 0.08)
                                     : Colors.transparent,
                               ),
                             ),

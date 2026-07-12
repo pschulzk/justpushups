@@ -45,4 +45,14 @@ class Session {
   int get totalActualReps => actualReps.fold(0, (sum, reps) => sum + reps);
   double get completionRate =>
       totalPlannedReps > 0 ? (totalActualReps / totalPlannedReps) * 100 : 0;
+
+  double get durationMinutes => durationSeconds / 60;
+
+  /// Push-ups per minute, or null when the session was too short to time.
+  ///
+  /// A session finished inside a second records zero seconds, and dividing by
+  /// it yields `Infinity` — or `NaN` for a session of no reps at all. Callers
+  /// have nothing to show in that case, so they get nothing.
+  double? get repsPerMinute =>
+      durationSeconds > 0 ? totalActualReps / durationMinutes : null;
 }

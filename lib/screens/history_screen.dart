@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/session.dart';
 import '../services/database_service.dart';
+import '../theme/app_colors.dart';
 import '../widgets/animated_scale_tap.dart';
 
 class HistoryScreen extends StatefulWidget {
@@ -51,6 +52,7 @@ class HistoryScreenState extends State<HistoryScreen>
   }
 
   Future<void> _clearAllRecords() async {
+    final colorScheme = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -65,7 +67,7 @@ class HistoryScreenState extends State<HistoryScreen>
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: colorScheme.error),
             child: const Text('Delete All'),
           ),
         ],
@@ -77,9 +79,9 @@ class HistoryScreenState extends State<HistoryScreen>
       await loadSessions();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('All records cleared'),
-            backgroundColor: Colors.orange,
+          SnackBar(
+            content: const Text('All records cleared'),
+            backgroundColor: colorScheme.secondary,
           ),
         );
       }
@@ -93,9 +95,12 @@ class HistoryScreenState extends State<HistoryScreen>
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => SafeArea(
-        child: Container(
-          padding: const EdgeInsets.all(20),
+      builder: (context) {
+        final colorScheme = Theme.of(context).colorScheme;
+        final appColors = context.appColors;
+        return SafeArea(
+          child: Container(
+            padding: const EdgeInsets.all(20),
           constraints: BoxConstraints(
             maxHeight: MediaQuery.of(context).size.height * 0.8,
           ),
@@ -119,17 +124,16 @@ class HistoryScreenState extends State<HistoryScreen>
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: session.completionRate >= 100
-                            ? Colors.green
-                            : session.completionRate >= 75
-                            ? Colors.orange
-                            : Colors.red,
+                        color: appColors.forCompletionRate(
+                          session.completionRate,
+                          colorScheme,
+                        ),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         '${session.completionRate.toStringAsFixed(0)}%',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: colorScheme.onPrimary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -139,7 +143,10 @@ class HistoryScreenState extends State<HistoryScreen>
                 const SizedBox(height: 8),
                 Text(
                   DateFormat('HH:mm').format(session.date),
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+                  style: TextStyle(
+                    color: colorScheme.onSurfaceVariant,
+                    fontSize: 14,
+                  ),
                 ),
                 const SizedBox(height: 20),
                 const Text(
@@ -160,14 +167,16 @@ class HistoryScreenState extends State<HistoryScreen>
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
-                            color: isComplete ? Colors.green : Colors.orange,
+                            color: isComplete
+                                ? appColors.success
+                                : colorScheme.secondary,
                             shape: BoxShape.circle,
                           ),
                           child: Center(
                             child: Text(
                               '${index + 1}',
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: colorScheme.onPrimary,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -182,8 +191,8 @@ class HistoryScreenState extends State<HistoryScreen>
                                 style: TextStyle(
                                   fontSize: 16,
                                   color: isComplete
-                                      ? Colors.white
-                                      : Colors.orange,
+                                      ? colorScheme.onPrimary
+                                      : colorScheme.secondary,
                                   fontWeight: isComplete
                                       ? FontWeight.normal
                                       : FontWeight.w500,
@@ -197,13 +206,15 @@ class HistoryScreenState extends State<HistoryScreen>
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.green.shade100,
+                                    color: appColors.success.withValues(
+                                      alpha: 0.15,
+                                    ),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Text(
                                     '+${actual - planned}',
-                                    style: const TextStyle(
-                                      color: Colors.green,
+                                    style: TextStyle(
+                                      color: appColors.success,
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -215,7 +226,9 @@ class HistoryScreenState extends State<HistoryScreen>
                         ),
                         Icon(
                           isComplete ? Icons.check_circle : Icons.warning,
-                          color: isComplete ? Colors.green : Colors.orange,
+                          color: isComplete
+                              ? appColors.success
+                              : colorScheme.secondary,
                           size: 20,
                         ),
                       ],
@@ -230,9 +243,12 @@ class HistoryScreenState extends State<HistoryScreen>
                   children: [
                     Column(
                       children: [
-                        const Text(
+                        Text(
                           'Total',
-                          style: TextStyle(color: Colors.grey, fontSize: 14),
+                          style: TextStyle(
+                            color: colorScheme.onSurfaceVariant,
+                            fontSize: 14,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -246,13 +262,16 @@ class HistoryScreenState extends State<HistoryScreen>
                     ),
                     Column(
                       children: [
-                        const Text(
+                        Text(
                           'Duration',
-                          style: TextStyle(color: Colors.grey, fontSize: 14),
+                          style: TextStyle(
+                            color: colorScheme.onSurfaceVariant,
+                            fontSize: 14,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${(session.durationSeconds / 60).toStringAsFixed(1)} min',
+                          '${session.durationMinutes.toStringAsFixed(1)} min',
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -262,15 +281,16 @@ class HistoryScreenState extends State<HistoryScreen>
                     ),
                     Column(
                       children: [
-                        const Text(
+                        Text(
                           'Rate/min',
-                          style: TextStyle(color: Colors.grey, fontSize: 14),
+                          style: TextStyle(
+                            color: colorScheme.onSurfaceVariant,
+                            fontSize: 14,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          (session.totalActualReps /
-                                  (session.durationSeconds / 60))
-                              .toStringAsFixed(1),
+                          session.repsPerMinute?.toStringAsFixed(1) ?? '—',
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -285,7 +305,8 @@ class HistoryScreenState extends State<HistoryScreen>
             ),
           ),
         ),
-      ),
+        );
+      },
     );
   }
 
@@ -322,6 +343,9 @@ class HistoryScreenState extends State<HistoryScreen>
       return const Center(child: CircularProgressIndicator());
     }
 
+    final colorScheme = Theme.of(context).colorScheme;
+    final appColors = context.appColors;
+
     if (_sessions.isEmpty) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 100),
@@ -329,16 +353,26 @@ class HistoryScreenState extends State<HistoryScreen>
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.history, size: 64, color: Colors.grey.shade400),
+              Icon(
+                Icons.history,
+                size: 64,
+                color: colorScheme.onSurfaceVariant,
+              ),
               const SizedBox(height: 16),
               Text(
                 'No workout history yet',
-                style: TextStyle(fontSize: 18, color: Colors.grey.shade600),
+                style: TextStyle(
+                  fontSize: 18,
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
                 'Complete your first workout to see it here',
-                style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -363,10 +397,10 @@ class HistoryScreenState extends State<HistoryScreen>
               padding: const EdgeInsets.only(top: 24, bottom: 20),
               child: TextButton.icon(
                 onPressed: _clearAllRecords,
-                icon: const Icon(Icons.delete_forever, color: Colors.red),
-                label: const Text(
+                icon: Icon(Icons.delete_forever, color: colorScheme.error),
+                label: Text(
                   'Clear All Records',
-                  style: TextStyle(color: Colors.red, fontSize: 16),
+                  style: TextStyle(color: colorScheme.error, fontSize: 16),
                 ),
                 style: TextButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
@@ -375,7 +409,7 @@ class HistoryScreenState extends State<HistoryScreen>
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
-                    side: const BorderSide(color: Colors.red, width: 1),
+                    side: BorderSide(color: colorScheme.error, width: 1),
                   ),
                 ),
               ),
@@ -398,11 +432,12 @@ class HistoryScreenState extends State<HistoryScreen>
                       width: 60,
                       height: 60,
                       decoration: BoxDecoration(
-                        color: session.completionRate >= 100
-                            ? Colors.green.shade100
-                            : session.completionRate >= 75
-                            ? Colors.orange.shade100
-                            : Colors.red.shade100,
+                        color: appColors
+                            .forCompletionRate(
+                              session.completionRate,
+                              colorScheme,
+                            )
+                            .withValues(alpha: 0.15),
                         shape: BoxShape.circle,
                       ),
                       child: Center(
@@ -412,11 +447,10 @@ class HistoryScreenState extends State<HistoryScreen>
                             Text(
                               '${session.completionRate.toStringAsFixed(0)}%',
                               style: TextStyle(
-                                color: session.completionRate >= 100
-                                    ? Colors.green
-                                    : session.completionRate >= 75
-                                    ? Colors.orange
-                                    : Colors.red,
+                                color: appColors.forCompletionRate(
+                                  session.completionRate,
+                                  colorScheme,
+                                ),
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -446,7 +480,7 @@ class HistoryScreenState extends State<HistoryScreen>
                                 DateFormat('HH:mm').format(session.date),
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: Colors.grey.shade600,
+                                  color: colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -458,16 +492,19 @@ class HistoryScreenState extends State<HistoryScreen>
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${session.actualReps.length} sets • ${(session.durationSeconds / 60).toStringAsFixed(1)} min',
+                            '${session.actualReps.length} sets • ${session.durationMinutes.toStringAsFixed(1)} min',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey.shade600,
+                              color: colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_right, color: Colors.grey),
+                    Icon(
+                      Icons.chevron_right,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ],
                 ),
               ),

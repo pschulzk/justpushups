@@ -1,87 +1,56 @@
+import 'dart:math' as math;
+
+import '../models/workout_plan.dart';
+
+/// Turns a max-rep capability into a workout.
 class RepCalculator {
-  static List<int> calculateReps(int maxReps, int setsCount) {
-    if (setsCount <= 0 || maxReps <= 0) return [];
+  /// Each scheme is a list of fractions of the user's max, in set order.
+  ///
+  /// Exactly one entry is `1.0`, and its position is the max-effort set. That
+  /// makes the max set a property of the scheme rather than something later
+  /// code has to rediscover by looking for the largest number.
+  static const _schemes = <int, List<double>>{
+    1: [1.0],
+    2: [0.5, 1.0],
+    3: [0.4, 1.0, 0.6],
+    4: [0.4, 0.7, 1.0, 0.5],
+    5: [0.3, 0.5, 0.7, 1.0, 0.6],
+  };
 
-    switch (setsCount) {
-      case 1:
-        // Single set: go for max
-        return [maxReps];
+  /// The workout for a user who can do [maxReps] in one go, over [setsCount]
+  /// sets. Returns [WorkoutPlan.empty] for input that describes no workout.
+  static WorkoutPlan calculateReps(int maxReps, int setsCount) {
+    if (setsCount <= 0 || maxReps <= 0) return WorkoutPlan.empty;
 
-      case 2:
-        // 2 sets: warm-up (50%) + max effort
-        return [(maxReps * 0.5).round(), maxReps];
+    final fractions = _schemes[setsCount] ?? _wavePattern(setsCount);
 
-      case 3:
-        // 3 sets: warm-up (40%) + max + endurance (60%)
-        return [(maxReps * 0.4).round(), maxReps, (maxReps * 0.6).round()];
+    // Rounding a small max would otherwise program a set of zero push-ups:
+    // 40% of a max of 1 rounds to 0. A set is at least one rep or it is not a
+    // set.
+    final reps = [
+      for (final fraction in fractions) math.max(1, (maxReps * fraction).round()),
+    ];
 
-      case 4:
-        // 4 sets: warm-up (40%) + build (70%) + max + cooldown (50%)
-        return [
-          (maxReps * 0.4).round(),
-          (maxReps * 0.7).round(),
-          maxReps,
-          (maxReps * 0.5).round(),
-        ];
-
-      case 5:
-        // 5 sets: pyramid up
-        return [
-          (maxReps * 0.3).round(),
-          (maxReps * 0.5).round(),
-          (maxReps * 0.7).round(),
-          maxReps,
-          (maxReps * 0.6).round(),
-        ];
-
-      default:
-        // 6+ sets: wave pattern
-        return _generateWavePattern(maxReps, setsCount);
-    }
+    return WorkoutPlan(reps, fractions.indexOf(1.0));
   }
 
-  static List<int> _generateWavePattern(int maxReps, int setsCount) {
-    List<int> reps = [];
+  /// Six sets and up: waves of three that each climb higher than the last,
+  /// with the max-effort set second from the end.
+  static List<double> _wavePattern(int setsCount) {
+    // Only reached past the hand-tuned schemes, which is what guarantees the
+    // list is long enough for the `length - 2` assignment below.
+    assert(setsCount > _schemes.length);
+    final fractions = <double>[];
+    final waves = (setsCount / 3).ceil();
 
-    // Create waves: each wave has 3 sets (low, medium, high)
-    int waves = (setsCount / 3).ceil();
-
-    for (int wave = 0; wave < waves; wave++) {
-      // Each wave gets progressively harder
-      double waveMultiplier = 0.7 + (wave * 0.1);
-      if (waveMultiplier > 1.0) waveMultiplier = 1.0;
-
-      // Add sets for this wave
-      if (reps.length < setsCount) {
-        reps.add((maxReps * 0.4 * waveMultiplier).round());
-      }
-      if (reps.length < setsCount) {
-        reps.add((maxReps * 0.6 * waveMultiplier).round());
-      }
-      if (reps.length < setsCount) {
-        reps.add((maxReps * 0.8 * waveMultiplier).round());
+    for (var wave = 0; wave < waves; wave++) {
+      final intensity = math.min(1.0, 0.7 + wave * 0.1);
+      for (final step in const [0.4, 0.6, 0.8]) {
+        if (fractions.length < setsCount) fractions.add(step * intensity);
       }
     }
 
-    // Ensure at least one max set
-    if (reps.length > 2) {
-      reps[reps.length - 2] = maxReps;
-    }
-
-    return reps.take(setsCount).toList();
-  }
-
-  static int getRestSeconds(int setNumber, int totalSets) {
-    // Rest periods based on set position
-    if (setNumber == totalSets - 1) {
-      // Before last set (usually max effort)
-      return 120; // 2 minutes
-    } else if (setNumber < totalSets ~/ 2) {
-      // Early sets: shorter rest
-      return 60; // 1 minute
-    } else {
-      // Middle sets: moderate rest
-      return 90; // 1.5 minutes
-    }
+    fractions[fractions.length - 2] = 1.0;
+    return fractions;
   }
 }

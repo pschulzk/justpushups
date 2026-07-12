@@ -24,15 +24,23 @@ void main() {
 
       // Previously the preview stayed hidden until the user typed, because
       // the max-reps field started empty.
-      expect(find.text('Your calculated workout:'), findsOneWidget);
+      expect(find.text('Your calculated workout'), findsOneWidget);
 
       final expected = RepCalculator.calculateReps(3, 3);
-      expect(expected, isNotEmpty);
-      for (final reps in expected) {
+      expect(expected.isNotEmpty, isTrue);
+      for (final reps in expected.reps) {
         expect(find.text('$reps push-ups'), findsWidgets);
       }
-      final total = expected.reduce((a, b) => a + b);
-      expect(find.text('Total: $total push-ups'), findsOneWidget);
+      // The shared WorkoutPreview renders the total as its own row.
+      expect(find.text('${expected.totalReps} push-ups'), findsWidgets);
+    });
+
+    testWidgets('exactly one set is badged as the max effort', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: OnboardingScreen()));
+
+      // The default plan is [1, 3, 2]. When the max is small enough that sets
+      // tie on rep count, badging by value would mark more than one of them.
+      expect(find.text('MAX'), findsOneWidget);
     });
   });
 

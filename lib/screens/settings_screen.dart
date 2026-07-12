@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'dart:io';
 import '../models/training.dart';
+import '../models/workout_plan.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../widgets/workout_preview.dart';
 import '../services/database_service.dart';
 import '../services/rep_calculator.dart';
 import '../services/health_service.dart';
@@ -22,7 +26,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late int _setsCount;
   final _dbService = DatabaseService();
   final _healthService = HealthService();
-  List<int> _calculatedReps = [];
+  WorkoutPlan _plan = WorkoutPlan.empty;
   bool _healthKitEnabled = false;
 
   @override
@@ -50,16 +54,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (requested && !enabled) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Allow Health access in Settings › Privacy › Health'),
-          backgroundColor: Colors.orange,
+        SnackBar(
+          content: const Text(
+            'Allow Health access in Settings › Privacy › Health',
+          ),
+          backgroundColor: Theme.of(context).colorScheme.secondary,
         ),
       );
     } else if (enabled) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Apple Health connected'),
-          backgroundColor: Colors.green,
+        SnackBar(
+          content: const Text('Apple Health connected'),
+          backgroundColor: context.appColors.success,
         ),
       );
     }
@@ -76,7 +82,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final maxReps = int.tryParse(_maxRepsController.text) ?? 0;
 
     setState(() {
-      _calculatedReps = RepCalculator.calculateReps(maxReps, _setsCount);
+      _plan = RepCalculator.calculateReps(maxReps, _setsCount);
     });
   }
 
@@ -88,13 +94,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         updatedAt: DateTime.now(),
       );
 
-      await _dbService.updateTraining(updatedTraining);
+      await _dbService.saveTraining(updatedTraining);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Training updated successfully'),
-            backgroundColor: Colors.green,
+          SnackBar(
+            content: const Text('Training updated successfully'),
+            backgroundColor: context.appColors.success,
           ),
         );
         Navigator.of(context).pop();
@@ -104,6 +110,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final appColors = context.appColors;
+
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
@@ -186,14 +195,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ),
                               value: _healthKitEnabled,
                               onChanged: _setHealthKitEnabled,
-                              activeTrackColor: Colors.green.withValues(
+                              activeTrackColor: appColors.success.withValues(
                                 alpha: 0.5,
                               ),
                               thumbColor: WidgetStateProperty.resolveWith((
                                 states,
                               ) {
                                 if (states.contains(WidgetState.selected)) {
-                                  return Colors.green;
+                                  return appColors.success;
                                 }
                                 return null;
                               }),
@@ -203,121 +212,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                   ],
-                  if (_calculatedReps.isNotEmpty) ...[
-                    const SizedBox(height: 20),
+                  if (_plan.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.lg),
                     Card(
-                      color: Colors.blue.withValues(alpha: 0.1),
+                      color: colorScheme.primary.withValues(alpha: 0.1),
                       child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Updated Workout Preview',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            ...List.generate(_calculatedReps.length, (index) {
-                              final maxReps =
-                                  int.tryParse(_maxRepsController.text) ?? 0;
-                              final isMax = _calculatedReps[index] == maxReps;
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 4,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 28,
-                                      height: 28,
-                                      decoration: BoxDecoration(
-                                        color: isMax
-                                            ? Colors.orange
-                                            : Colors.blue,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Center(
-                                        child: Text(
-                                          '${index + 1}',
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Text(
-                                      '${_calculatedReps[index]} push-ups',
-                                      style: const TextStyle(fontSize: 15),
-                                    ),
-                                    if (isMax) ...[
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 6,
-                                          vertical: 2,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.orange.withValues(
-                                            alpha: 0.2,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            10,
-                                          ),
-                                        ),
-                                        child: const Text(
-                                          'MAX',
-                                          style: TextStyle(
-                                            color: Colors.orange,
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              );
-                            }),
-                            const SizedBox(height: 12),
-                            const Divider(),
-                            const SizedBox(height: 8),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  'Total push-ups:',
-                                  style: TextStyle(
-                                    color: Colors.grey.shade700,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  '${_calculatedReps.fold(0, (sum, reps) => sum + reps)}',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: WorkoutPreview(
+                          plan: _plan,
+                          title: 'Updated Workout Preview',
                         ),
                       ),
                     ),
                   ],
-                  const SizedBox(height: 32),
+                  const SizedBox(height: AppSpacing.xxl),
                   ElevatedButton(
                     onPressed: _saveSettings,
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      backgroundColor: Colors.blue,
-                      foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),

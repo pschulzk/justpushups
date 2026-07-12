@@ -2,39 +2,65 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import '../models/training.dart';
 import '../models/session.dart';
+import '../models/workout_plan.dart';
 import '../services/database_service.dart';
 import '../services/rep_calculator.dart';
 import '../services/health_service.dart';
+import '../theme/app_colors.dart';
 
 class SessionScreen extends StatefulWidget {
   final Training training;
 
-  const SessionScreen({super.key, required this.training});
+  /// Where the finished workout is recorded. Defaults to the app's database.
+  final SessionStore? sessionStore;
+
+  /// Where the finished workout is mirrored. Defaults to the app's Health sync.
+  final HealthService? healthService;
+
+  const SessionScreen({
+    super.key,
+    required this.training,
+    this.sessionStore,
+    this.healthService,
+  });
 
   @override
   State<SessionScreen> createState() => _SessionScreenState();
 }
 
 class _SessionScreenState extends State<SessionScreen> {
-  final _dbService = DatabaseService();
-  final _healthService = HealthService();
-  late List<int> _plannedReps;
+  late final SessionStore _dbService = widget.sessionStore ?? DatabaseService();
+  late final HealthService _healthService =
+      widget.healthService ?? HealthService();
+  late WorkoutPlan _plan;
   late List<int> _actualReps;
   int _currentSetIndex = 0;
   int _currentReps = 0;
   bool _isResting = false;
   int _restSeconds = 0;
+
+  /// How long the current rest was when it started, for the countdown ring.
+  int _restDurationSeconds = 0;
+
+  /// Latched once the final set is banked, so that a second tap on
+  /// "Complete Workout" cannot record the session twice.
+  ///
+  /// [_completeSession] awaits a database write and a HealthKit write before
+  /// the completion dialog covers the button, which is a wide enough window to
+  /// tap through.
+  bool _isFinishing = false;
+
   Timer? _restTimer;
-  DateTime? _sessionStartTime;
+  late DateTime _sessionStartTime;
 
   @override
   void initState() {
     super.initState();
-    _plannedReps = RepCalculator.calculateReps(
+    _plan = RepCalculator.calculateReps(
       widget.training.maxReps,
       widget.training.setsCount,
     );
-    _actualReps = List.filled(_plannedReps.length, 0);
+    _actualReps = List.filled(_plan.setCount, 0);
     _sessionStartTime = DateTime.now();
   }
 
@@ -60,21 +86,27 @@ class _SessionScreenState extends State<SessionScreen> {
     }
   }
 
-  void _completeSet() {
-    setState(() {
-      _actualReps[_currentSetIndex] = _currentReps;
+  bool get _isFinalSet => _currentSetIndex == _plan.setCount - 1;
 
-      if (_currentSetIndex < _plannedReps.length - 1) {
-        _isResting = true;
-        _restSeconds = RepCalculator.getRestSeconds(
-          _currentSetIndex,
-          _plannedReps.length,
-        );
-        _startRestTimer();
-      } else {
-        _completeSession();
-      }
+  void _completeSet() {
+    // The button is disabled once finishing starts, but a second tap can be
+    // dispatched against the frame that still shows it enabled.
+    if (_isFinishing) return;
+
+    _actualReps[_currentSetIndex] = _currentReps;
+
+    if (_isFinalSet) {
+      setState(() => _isFinishing = true);
+      unawaited(_completeSession());
+      return;
+    }
+
+    setState(() {
+      _isResting = true;
+      _restDurationSeconds = _plan.restSecondsAfterSet(_currentSetIndex);
+      _restSeconds = _restDurationSeconds;
     });
+    _startRestTimer();
   }
 
   void _startRestTimer() {
@@ -120,7 +152,9 @@ class _SessionScreenState extends State<SessionScreen> {
               Navigator.of(context).pop(); // Close dialog
               Navigator.of(context).pop(); // Close session screen
             },
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
             child: const Text('Cancel Workout'),
           ),
         ],
@@ -129,12 +163,12 @@ class _SessionScreenState extends State<SessionScreen> {
   }
 
   Future<void> _completeSession() async {
-    final duration = DateTime.now().difference(_sessionStartTime!).inSeconds;
+    final duration = DateTime.now().difference(_sessionStartTime).inSeconds;
 
     final session = Session(
       trainingId: widget.training.id!,
       date: DateTime.now(),
-      plannedReps: _plannedReps,
+      plannedReps: _plan.reps,
       actualReps: _actualReps,
       durationSeconds: duration,
     );
@@ -154,7 +188,7 @@ class _SessionScreenState extends State<SessionScreen> {
   }
 
   void _showCompletionDialog() {
-    final totalPlanned = _plannedReps.fold(0, (sum, reps) => sum + reps);
+    final totalPlanned = _plan.totalReps;
     final totalActual = _actualReps.fold(0, (sum, reps) => sum + reps);
     final completionRate = (totalActual / totalPlanned * 100).toStringAsFixed(
       0,
@@ -168,7 +202,7 @@ class _SessionScreenState extends State<SessionScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.check_circle, color: Colors.green, size: 64),
+            Icon(Icons.check_circle, color: context.appColors.success, size: 64),
             const SizedBox(height: 16),
             Text(
               'You completed $totalActual/$totalPlanned push-ups',
@@ -196,6 +230,9 @@ class _SessionScreenState extends State<SessionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final appColors = context.appColors;
+
     if (_isResting) {
       return Scaffold(
         body: SafeArea(
@@ -229,12 +266,12 @@ class _SessionScreenState extends State<SessionScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         'Rest',
                         style: TextStyle(
                           fontSize: 32,
                           fontWeight: FontWeight.bold,
-                          color: Colors.blue,
+                          color: colors.primary,
                         ),
                       ),
                       const SizedBox(height: 32),
@@ -245,44 +282,40 @@ class _SessionScreenState extends State<SessionScreen> {
                             width: 200,
                             height: 200,
                             child: CircularProgressIndicator(
-                              value:
-                                  _restSeconds /
-                                  RepCalculator.getRestSeconds(
-                                    _currentSetIndex,
-                                    _plannedReps.length,
-                                  ),
+                              value: _restSeconds / _restDurationSeconds,
                               strokeWidth: 8,
-                              backgroundColor: Colors.blue.shade100,
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                Colors.blue,
+                              backgroundColor: colors.primary.withValues(
+                                alpha: 0.2,
+                              ),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                colors.primary,
                               ),
                             ),
                           ),
                           Text(
                             '${_restSeconds}s',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 48,
                               fontWeight: FontWeight.bold,
-                              color: Colors.blue,
+                              color: colors.primary,
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 48),
+                      // These two read against the scaffold, which the theme
+                      // paints black. They were Colors.black87.
                       Text(
-                        'Next: Set ${_currentSetIndex + 2} of ${_plannedReps.length}',
-                        style: const TextStyle(
-                          fontSize: 20,
-                          color: Colors.black87,
-                        ),
+                        'Next: Set ${_currentSetIndex + 2} of ${_plan.setCount}',
+                        style: TextStyle(fontSize: 20, color: colors.onSurface),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Target: ${_plannedReps[_currentSetIndex + 1]} push-ups',
-                        style: const TextStyle(
+                        'Target: ${_plan.reps[_currentSetIndex + 1]} push-ups',
+                        style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+                          color: colors.onSurface,
                         ),
                       ),
                       const SizedBox(height: 48),
@@ -294,7 +327,7 @@ class _SessionScreenState extends State<SessionScreen> {
                             vertical: 16,
                           ),
                           backgroundColor: Colors.white,
-                          foregroundColor: Colors.blue,
+                          foregroundColor: colors.primary,
                         ),
                         child: const Text(
                           'Skip Rest',
@@ -311,7 +344,7 @@ class _SessionScreenState extends State<SessionScreen> {
       );
     }
 
-    final isMaxSet = _plannedReps[_currentSetIndex] == widget.training.maxReps;
+    final isMaxSet = _plan.isMaxSet(_currentSetIndex);
 
     return Scaffold(
       body: SafeArea(
@@ -323,7 +356,7 @@ class _SessionScreenState extends State<SessionScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Set ${_currentSetIndex + 1} of ${_plannedReps.length}',
+                    'Set ${_currentSetIndex + 1} of ${_plan.setCount}',
                     style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -340,22 +373,22 @@ class _SessionScreenState extends State<SessionScreen> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
-                color: Colors.orange.withValues(alpha: 0.2),
-                child: const Row(
+                color: colors.secondary.withValues(alpha: 0.2),
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.star, color: Colors.orange),
-                    SizedBox(width: 8),
+                    Icon(Icons.star, color: colors.secondary),
+                    const SizedBox(width: 8),
                     Text(
                       'MAX EFFORT SET',
                       style: TextStyle(
-                        color: Colors.orange,
+                        color: colors.secondary,
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                       ),
                     ),
-                    SizedBox(width: 8),
-                    Icon(Icons.star, color: Colors.orange),
+                    const SizedBox(width: 8),
+                    Icon(Icons.star, color: colors.secondary),
                   ],
                 ),
               ),
@@ -364,8 +397,11 @@ class _SessionScreenState extends State<SessionScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Target: ${_plannedReps[_currentSetIndex]} push-ups',
-                    style: TextStyle(fontSize: 20, color: Colors.grey.shade700),
+                    'Target: ${_plan.reps[_currentSetIndex]} push-ups',
+                    style: TextStyle(
+                      fontSize: 20,
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 48),
                   GestureDetector(
@@ -375,10 +411,10 @@ class _SessionScreenState extends State<SessionScreen> {
                       height: 200,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: isMaxSet ? Colors.orange : Colors.blue,
+                        color: isMaxSet ? colors.secondary : colors.primary,
                         boxShadow: [
                           BoxShadow(
-                            color: (isMaxSet ? Colors.orange : Colors.blue)
+                            color: (isMaxSet ? colors.secondary : colors.primary)
                                 .withValues(alpha: 0.3),
                             blurRadius: 20,
                             spreadRadius: 5,
@@ -388,19 +424,22 @@ class _SessionScreenState extends State<SessionScreen> {
                       child: Center(
                         child: Text(
                           '$_currentReps',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 72,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: colors.onPrimary,
                           ),
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(height: 24),
-                  const Text(
+                  Text(
                     'Tap circle to count',
-                    style: TextStyle(fontSize: 16, color: Colors.grey),
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 48),
                   Row(
@@ -410,14 +449,14 @@ class _SessionScreenState extends State<SessionScreen> {
                         onPressed: _decrementReps,
                         icon: const Icon(Icons.remove_circle_outline),
                         iconSize: 48,
-                        color: Colors.red,
+                        color: colors.error,
                       ),
                       const SizedBox(width: 32),
                       IconButton(
                         onPressed: _incrementReps,
                         icon: const Icon(Icons.add_circle_outline),
                         iconSize: 48,
-                        color: Colors.green,
+                        color: appColors.success,
                       ),
                     ],
                   ),
@@ -430,7 +469,7 @@ class _SessionScreenState extends State<SessionScreen> {
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(_plannedReps.length, (index) {
+                    children: List.generate(_plan.setCount, (index) {
                       return Container(
                         margin: const EdgeInsets.symmetric(horizontal: 4),
                         width: 12,
@@ -438,32 +477,32 @@ class _SessionScreenState extends State<SessionScreen> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: index < _currentSetIndex
-                              ? Colors.green
+                              ? appColors.success
                               : index == _currentSetIndex
-                              ? (isMaxSet ? Colors.orange : Colors.blue)
-                              : Colors.grey.shade300,
+                              ? (isMaxSet ? colors.secondary : colors.primary)
+                              : colors.onSurfaceVariant.withValues(alpha: 0.3),
                         ),
                       );
                     }),
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
-                    onPressed: _currentReps > 0 ? _completeSet : null,
+                    onPressed: _currentReps > 0 && !_isFinishing
+                        ? _completeSet
+                        : null,
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 48,
                         vertical: 16,
                       ),
-                      backgroundColor: isMaxSet ? Colors.orange : Colors.blue,
-                      foregroundColor: Colors.white,
+                      backgroundColor: isMaxSet ? colors.secondary : colors.primary,
+                      foregroundColor: colors.onPrimary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
                     child: Text(
-                      _currentSetIndex == _plannedReps.length - 1
-                          ? 'Complete Workout'
-                          : 'Complete Set',
+                      _isFinalSet ? 'Complete Workout' : 'Complete Set',
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,

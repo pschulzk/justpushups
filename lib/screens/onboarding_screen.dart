@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../models/training.dart';
+import '../models/workout_plan.dart';
+import '../theme/app_spacing.dart';
+import '../widgets/workout_preview.dart';
 import '../services/database_service.dart';
 import '../services/rep_calculator.dart';
 import '../widgets/max_reps_field.dart';
@@ -24,7 +27,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _dbService = DatabaseService();
 
   int _setsCount = _defaultSetsCount;
-  List<int> _calculatedReps = [];
+  WorkoutPlan _plan = WorkoutPlan.empty;
 
   @override
   void initState() {
@@ -44,7 +47,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final maxReps = int.tryParse(_maxRepsController.text) ?? 0;
 
     setState(() {
-      _calculatedReps = RepCalculator.calculateReps(maxReps, _setsCount);
+      _plan = RepCalculator.calculateReps(maxReps, _setsCount);
     });
   }
 
@@ -56,7 +59,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         updatedAt: DateTime.now(),
       );
 
-      await _dbService.insertTraining(training);
+      await _dbService.saveTraining(training);
 
       if (mounted) {
         // Not awaited: pushReplacement only completes once HomeScreen is popped.
@@ -71,6 +74,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
@@ -89,9 +94,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Let\'s set up your training',
-                    style: TextStyle(fontSize: 16, color: Colors.grey),
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 48),
@@ -107,83 +115,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       _calculateReps();
                     },
                   ),
-                  if (_calculatedReps.isNotEmpty) ...[
-                    const SizedBox(height: 24),
+                  if (_plan.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xl),
                     Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(AppSpacing.md),
                       decoration: BoxDecoration(
-                        color: Colors.blue.withValues(alpha: 0.1),
+                        color: colorScheme.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Your calculated workout:',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          ...List.generate(_calculatedReps.length, (index) {
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4),
-                              child: Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 12,
-                                    backgroundColor: Colors.blue,
-                                    child: Text(
-                                      '${index + 1}',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Text(
-                                    '${_calculatedReps[index]} push-ups',
-                                    style: const TextStyle(fontSize: 15),
-                                  ),
-                                  if (index ==
-                                      _calculatedReps.indexOf(
-                                        _calculatedReps.reduce(
-                                          (a, b) => a > b ? a : b,
-                                        ),
-                                      ))
-                                    const Text(
-                                      ' (MAX)',
-                                      style: TextStyle(
-                                        color: Colors.orange,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            );
-                          }),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Total: ${_calculatedReps.fold(0, (sum, reps) => sum + reps)} push-ups',
-                            style: TextStyle(
-                              color: Colors.grey.shade700,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
+                      child: WorkoutPreview(
+                        plan: _plan,
+                        title: 'Your calculated workout',
                       ),
                     ),
                   ],
-                  const SizedBox(height: 32),
+                  const SizedBox(height: AppSpacing.xxl),
                   ElevatedButton(
                     onPressed: _saveAndContinue,
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      backgroundColor: Colors.blue,
-                      foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
