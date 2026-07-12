@@ -68,8 +68,12 @@ class AppleHealthGateway implements HealthGateway {
     required DateTime end,
     required double kilocalories,
   }) async {
+    // Functional strength training is Apple's category for bodyweight,
+    // functional movements (pushing/pulling), which is exactly what push-ups
+    // are. Traditional strength training implies free weights or machines.
+    // HealthKit has no calisthenics type; that value is Health Connect only.
     final wroteWorkout = await _health.writeWorkoutData(
-      activityType: HealthWorkoutActivityType.TRADITIONAL_STRENGTH_TRAINING,
+      activityType: HealthWorkoutActivityType.FUNCTIONAL_STRENGTH_TRAINING,
       start: start,
       end: end,
       totalEnergyBurned: kilocalories.round(),
