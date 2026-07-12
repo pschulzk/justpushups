@@ -28,6 +28,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Just Push-Ups can save your completed push-up workouts to Apple Health if you enable Apple Health in the app's settings. It only writes the workouts you log and never reads your health data.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Just Push-Ups can notify Apple Fitness about your workouts so you can track your progress if you enable it in Just Push-Ups app settings.</string>
 	<key>UIApplicationSceneManifest</key>
